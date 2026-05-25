@@ -230,5 +230,98 @@
 			<td>18/12/2025</td>
 		</tr>
 	</tbody>
+
+	<script>
+
+/* BUSCADOR */
+const buscar = document.getElementById("buscar");
+
+buscar.addEventListener("keyup", function(){
+    let texto = buscar.value.toLowerCase();
+    let cards = document.querySelectorAll(".card");
+
+    cards.forEach(function(card){
+        let contenido = card.textContent.toLowerCase();
+
+        if(contenido.includes(texto)){
+            card.style.display = "block";
+        }else{
+            card.style.display = "none";
+        }
+    });
+});
+
+/* AGREGAR PACIENTE Y GUARDAR EN MONGODB */
+async function agregarPaciente(){
+
+    let nombre = document.getElementById("nombre").value;
+    let edad = document.getElementById("edad").value;
+    let sexo = document.getElementById("sexo").value;
+    let ocupacion = document.getElementById("ocupacion").value;
+    let diagnostico = document.getElementById("diagnostico").value;
+    let tratamiento = document.getElementById("tratamiento").value;
+
+    if(
+        nombre == "" || edad == "" || sexo == "" || 
+        ocupacion == "" || diagnostico == "" || tratamiento == ""
+    ){
+        alert("⚠️ Completa todos los campos");
+        return;
+    }
+
+    const datosPaciente = {
+        nombre,
+        edad,
+        sexo,
+        ocupacion,
+        diagnostico,
+        tratamiento
+    };
+
+    try {
+            
+        const respuesta = await fetch('/api/pacientes', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datosPaciente)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (respuesta.ok) {
+            let nuevaCard = document.createElement("div");
+            nuevaCard.classList.add("card");
+            nuevaCard.innerHTML = `
+                <h2>${nombre}</h2>
+                <p><strong>Edad:</strong> ${edad}</p>
+                <p><strong>Sexo:</strong> ${sexo}</p>
+                <p><strong>Ocupación:</strong> ${ocupacion}</p>
+                <p><strong>Diagnóstico:</strong> ${diagnostico}</p>
+                <p><strong>Tratamiento:</strong> ${tratamiento}</p>
+            `;
+
+            document.getElementById("listaPacientes").appendChild(nuevaCard);
+
+            /* LIMPIAR FORMULARIO */
+            document.getElementById("nombre").value = "";
+            document.getElementById("edad").value = "";
+            document.getElementById("sexo").value = "";
+            document.getElementById("ocupacion").value = "";
+            document.getElementById("diagnostico").value = "";
+            document.getElementById("tratamiento").value = "";
+
+            alert("✅ " + resultado.mensaje);
+        } else {
+            alert("❌ Error al guardar en el servidor: " + resultado.error);
+        }
+
+    } catch (error) {
+        console.error("Error en la petición:", error);
+        alert("⚠️ No se pudo conectar con el servidor backend. ¿Está encendido?");
+    }
+	}
+	</script>
 </body>
 </html>
